@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6f2">
+<title>My Fitness Journey</title>
+<style>
+:root {
+  --bg:#f5f6f2;
+  --card:#ffffff;
+  --ink:#26352f;
+  --muted:#7c8981;
+  --green:#668b72;
+  --light:#e5eee6;
+  --orange:#e9a66d;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  padding:13px 16px 9px;
+  background:var(--bg);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.header-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+h1 {
+  font-size:21px;
+  margin:0;
+  font-weight:750;
+}
+.subtitle {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:3px;
+}
+.tabs {
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:12px 0 5px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar {display:none}
+.tab {
+  border:0;
+  background:#e9ece7;
+  color:#536158;
+  border-radius:20px;
+  padding:9px 13px;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:650;
+}
+.tab.active {
+  background:var(--green);
+  color:white;
+}
+main {padding:8px 15px 35px}
+.welcome {
+  background:var(--light);
+  border-radius:17px;
+  padding:15px;
+  margin-bottom:14px;
+}
+.welcome h2 {font-size:17px;margin:0 0 5px}
+.welcome p {font-size:12px;color:#5e7064;margin:0}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:12px 0;
+}
+.stat {
+  background:var(--card);
+  border-radius:13px;
+  padding:12px 8px;
+  text-align:center;
+}
+.stat strong {display:block;font-size:20px}
+.stat span {font-size:10px;color:var(--muted)}
+.progress-bg {
+  height:8px;
+  background:#e5e9e3;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.progress-fill {
+  height:100%;
+  background:var(--green);
+  width:0%;
+  transition:.2s;
+}
+.section-title {
+  font-size:17px;
+  margin:18px 0 10px;
+}
+.exercise {
+  background:var(--card);
+  border-radius:15px;
+  padding:13px;
+  margin-bottom:9px;
+  box-shadow:0 2px 8px #26352f08;
+}
+.exercise-top {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:flex-start;
+}
+.exercise h3 {font-size:14px;margin:0 0 5px}
+.exercise p {
+  font-size:12px;
+  line-height:1.5;
+  color:var(--muted);
+  margin:0;
+}
+.exercise-actions {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  margin-top:11px;
+  flex-wrap:wrap;
+}
+button {cursor:pointer;font-family:inherit}
+.small-btn {
+  border:0;
+  border-radius:10px;
+  padding:8px 10px;
+  font-size:11px;
+  font-weight:650;
+  background:#edf1ec;
+  color:var(--ink);
+}
+.small-btn.done {background:#dcecdf;color:#386344}
+.small-btn.failed {background:#f8e7df;color:#9a5b3e}
+.fav {
+  border:0;
+  background:transparent;
+  font-size:20px;
+  color:#b8bdb8;
+}
+.fav.on {color:#e5a34c}
+.status {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:7px;
+}
+.panel {
+  background:white;
+  border-radius:15px;
+  padding:14px;
+  margin-top:12px;
+}
+textarea {
+  width:100%;
+  min-height:90px;
+  border:1px solid #e0e5df;
+  border-radius:12px;
+  padding:10px;
+  font:inherit;
+  font-size:13px;
+  resize:vertical;
+}
+.primary {
+  border:0;
+  background:var(--green);
+  color:white;
+  border-radius:11px;
+  padding:10px 15px;
+  font-weight:650;
+  margin-top:8px;
+}
+.hidden {display:none}
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <h1>My Fitness Journey</h1>
+      <div class="subtitle">Small steps. Stronger every day.</div>
+    </div>
+    <div style="font-size:23px">🌿</div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main>
+  <section class="welcome">
+    <h2 id="welcomeTitle">Mirë se erdhe! 💚</h2>
+    <p id="welcomeText">Çdo ushtrim është një hap përpara.</p>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><strong id="totalDone">0</strong><span>Të përfunduara</span></div>
+    <div class="stat"><strong id="totalFailed">0</strong><span>Të papërfunduara</span></div>
+    <div class="stat"><strong id="totalFav">0</strong><span>Të preferuara</span></div>
+  </div>
+
+  <div class="progress-bg">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <p id="progressText" style="font-size:11px;color:#7c8981">Progresi i përgjithshëm: 0%</p>
+
+  <h2 class="section-title" id="categoryTitle">Ushtrimet</h2>
+  <div id="exerciseList"></div>
+
+  <section class="panel">
+    <h3 style="font-size:15px;margin:0 0 8px">📝 Shënimet e mia</h3>
+    <textarea id="notes" placeholder="Shëno si u ndjeve, çfarë arritjeje pate ose çfarë dëshiron të përmirësosh..."></textarea>
+    <button class="primary" onclick="saveNotes()">Ruaj shënimet</button>
+    <span id="noteMessage" style="font-size:11px;color:#668b72;margin-left:8px"></span>
+  </section>
+
+  <section class="panel">
+    <h3 style="font-size:15px;margin:0 0 8px">📅 Historia ime</h3>
+    <div id="history" style="font-size:12px;color:#7c8981">Ende nuk ke shënuar ushtrime.</div>
+  </section>
+</main>
+
+<footer>My Fitness Journey · Përparimi yt, ritmi yt 💚</footer>
+
+<script>
+const categories = {
+  daily: {
+    name:"Ushtrime ditore",
+    icon:"🌞",
+    exercises:[
+      "Ecje në vend — Ec lehtë në vend për 2–3 minuta.",
+      "Rrotullime të shpatullave — Rrotulloji ngadalë përpara dhe prapa.",
+      "Lëvizje të qafës — Ktheje kokën butësisht majtas dhe djathtas.",
+      "Ngritje të krahëve — Ngriji krahët ngadalë mbi kokë.",
+      "Shtrirje të krahëve — Shtriji krahët përpara dhe relaksoji.",
+      "Ngritje në majë të gishtave — Mbështetu në një karrige dhe ngrihu.",
+      "Ulje në karrige — Ulu dhe ngrihu ngadalë nga karrigia.",
+      "Marshim i lehtë — Ngriji këmbët njëra pas tjetrës.",
+      "Hapje anësore të këmbëve — Lëvize këmbën anash me kontroll.",
+      "Përkulje të bërrylave — Afroji duart drejt shpatullave.",
+      "Shtrirje të kyçeve — Rrotulloji kyçet e duarve.",
+      "Rrotullime të kyçeve të këmbëve — Lëviz secilën këmbë në rreth.",
+      "Shtrirje e pulpave — Mbështetu në mur dhe shtrije pulpën.",
+      "Shtrirje e pjesës së pasme të kofshës — Bëje butësisht pa dhimbje.",
+      "Frymëmarrje e thellë — Merr frymë ngadalë dhe nxirre me qetësi.",
+      "Ngritje të gjurit ulur — Ngrije njërin gju, pastaj tjetrin.",
+      "Hapje dhe mbyllje të duarve — Shtriji gishtat dhe mbylli.",
+      "Ecje e ngadaltë — Ec në ritëm të rehatshëm.",
+      "Shtrirje e kyçeve të duarve — Shtriji pëllëmbët butësisht.",
+      "Lëvizje të shpatullave — Afroji shpatullat dhe relaksoji.",
+      "Shtrirje e këmbëve ulur — Drejtoje këmbën dhe ule.",
+      "Ngritje të thembrave ulur — Ngriji thembrat nga dyshemeja.",
+      "Shtrirje e gjoksit — Hapi krahët lehtë anash.",
+      "Relaksim i shpinës — Shtrihu rehat dhe merr frymë qetë.",
+      "Frymëmarrje dhe relaksim — Përfundo me disa frymëmarrje të qeta."
+    ]
+  },
+  scoliosis: {
+    name:"Skolioza",
+    icon:"🧘",
+    exercises:[
+      "Frymëmarrje diafragmatike — Merr frymë ngadalë duke relaksuar barkun.",
+      "Pozicioni i relaksimit — Shtrihu në pozicion të rehatshëm.",
+      "Lëvizje të kyçeve të këmbëve — Lëvizi butësisht shputat.",
+      "Ngritje të krahëve shtrirë — Ngriji krahët vetëm aq sa është rehat.",
+      "Rrotullime të shpatullave — Bëji ngadalë pa tension.",
+      "Shtrirje e butë e gjoksit — Hapi krahët në mënyrë të kontrolluar.",
+      "Lëvizje të qafës — Ktheje kokën lehtë në të dy anët.",
+      "Ngritje të gjurit shtrirë — Përkule dhe drejtoje këmbën ngadalë.",
+      "Shtrirje e pulpës — Përdor murin për mbështetje.",
+      "Lëvizje të duarve — Hapi dhe mbylli gishtat.",
+      "Pozicioni mace-lopë — Lëviz shpinën butësisht, vetëm nëse është i përshtatshëm për ty.",
+      "Frymëmarrje në brinjë — Përqendrohu në zgjerimin e kraharorit.",
+      "Shtrirje e butë ulur — Mbaje trupin drejt pa e detyruar.",
+      "Ngritje të thembrave — Mbështetu në karrige dhe ngrihu lehtë.",
+      "Ngritje të gjurit ulur — Alterno këmbët me kontroll.",
+      "Shtrirje e krahëve në mur — Rrëshqiti duart lart vetëm brenda rehatisë.",
+      "Relaksim i shpatullave — Lëri shpatullat të bien natyrshëm.",
+      "Ecje e lehtë — Ec në terren të rrafshët.",
+      "Lëvizje të kyçeve — Rrotullo kyçet pa forcë.",
+      "Shtrirje e lehtë e këmbëve — Pa tërheqje të fortë.",
+      "Frymëmarrje në pozicion shtrirë — Merr frymë ngadalë.",
+      "Lëvizje të buta të krahëve — Alterno ngritjen e krahëve.",
+      "Qëndrim i kontrolluar — Praktiko qëndrimin natyral pa e detyruar trupin.",
+      "Relaksim në shpinë — Qëndro shtrirë dhe relakso muskujt.",
+      "Frymëmarrje për përfundim — Përfundo me frymëmarrje të qetë."
+    ]
+  },
+  hiking: {
+    name:"Hiking",
+    icon:"🥾",
+    exercises:[
+      "Ecje në vend — Ngrohje e lehtë për 3 minuta.",
+      "Ngritje të gjunjëve — Ngriji gjunjët me ritëm të kontrolluar.",
+      "Ngritje të thembrave — Aktivizo muskujt e pulpave.",
+      "Ecje në majë të gishtave — Ec disa hapa me kujdes.",
+      "Ecje në thembra — Ec disa hapa me majat e këmbëve lart.",
+      "Ulje në karrige — Praktiko forcën e këmbëve.",
+      "Ngritje të këmbës anash — Mbështetu dhe ngrije këmbën anash.",
+      "Përkulje të lehta të gjunjëve — Përkulu pak, pa dhimbje.",
+      "Ngjitje në një shkallë të ulët — Përdor mbështetje dhe lartësi të vogël.",
+      "Zbritje e kontrolluar nga shkalla — Zbrit ngadalë me mbështetje.",
+      "Ecje e lehtë 5 minuta — Në sipërfaqe të rrafshët.",
+      "Shtrirje e pulpave — Mbështetu në mur.",
+      "Shtrirje e kofshëve — Bëje me kujdes dhe pa dhimbje.",
+      "Balancim pranë murit — Qëndro në njërën këmbë me mbështetje.",
+      "Ecje me hapa të vegjël — Ruaj ritmin e qëndrueshëm.",
+      "Ngritje të gjurit ulur — Alterno këmbët.",
+      "Lëvizje të kyçeve të këmbëve — Përgatit kyçet për ecje.",
+      "Ecje me ritëm mesatar — Vetëm nëse ndihesh mirë.",
+      "Balancim me këmbë të bashkuara — Pranë një mbështetjeje.",
+      "Shtrirje e shpinës — Lëvizje të buta pa përkulje të detyruar.",
+      "Ecje në terren të rrafshët — Praktiko qëndrueshmërinë.",
+      "Ngrohje e ijeve — Lëviz këmbën para dhe prapa me kontroll.",
+      "Shtrirje pas ecjes — Relakso pulpën dhe kofshët.",
+      "Ecje e shkurtër me çantë të lehtë — Vetëm kur je gati.",
+      "Relaksim pas hiking — Frymëmarrje dhe pushim."
+    ]
+  },
+  skiing: {
+    name:"Skiing",
+    icon:"🎿",
+    exercises:[
+      "Ecje në vend — Ngrohje e përgjithshme.",
+      "Ulje të lehta në karrige — Forco këmbët me kontroll.",
+      "Ngritje të thembrave — Aktivizo pulpën.",
+      "Balancim në njërën këmbë — Qëndro pranë murit.",
+      "Përkulje të lehta të gjunjëve — Mbaji gjunjët në drejtim të shputave.",
+      "Hapje anësore të këmbëve — Lëviz me kontroll.",
+      "Marshim me gjunjë të ngritur — Aktivizo muskujt e këmbëve.",
+      "Shtrirje e pulpave — Mbështetu në mur.",
+      "Lëvizje të kyçeve — Rrotullo shputat.",
+      "Ulje të vogla — Mos u ul shumë poshtë.",
+      "Qëndrim atletik — Gjunjë pak të përkulur, trup i relaksuar.",
+      "Transferim i peshës — Kalo peshën nga një këmbë te tjetra.",
+      "Hapje e këmbëve — Hapi dhe afroji ngadalë.",
+      "Ecje anësore — Bëj hapa të vegjël anash.",
+      "Ngritje të gjurit — Alterno këmbët.",
+      "Balancim me mbështetje — Mbaj pozicionin për pak sekonda.",
+      "Shtrirje e kofshëve — Butësisht, pa dhimbje.",
+      "Lëvizje të ijeve — Rrotullime të vogla.",
+      "Ecje e shpejtë në vend — Vetëm nëse je e përgatitur.",
+      "Ulje dhe ngritje nga karrigia — Me ritëm të ngadaltë.",
+      "Qëndrim me këmbë pak të hapura — Praktiko stabilitetin.",
+      "Transferim peshe përpara-prapa — Pa humbur ekuilibrin.",
+      "Ngrohje e shpatullave — Rrotullime të buta.",
+      "Shtrirje pas ushtrimeve — Relakso muskujt.",
+      "Frymëmarrje dhe relaksim — Përfundo qetë."
+    ]
+  },
+  skating: {
+    name:"Ice Skating",
+    icon:"⛸️",
+    exercises:[
+      "Ecje në vend — Ngrohje e lehtë.",
+      "Qëndrim me gjunjë pak të përkulur — Praktiko pozicionin bazë.",
+      "Balancim pranë murit — Qëndro në këmbë me kontroll.",
+      "Transferim peshe majtas-djathtas — Lëviz ngadalë peshën.",
+      "Hapa anësorë — Bëj hapa të vegjël anash.",
+      "Ecje me hapa të vegjël — Praktiko kontrollin e këmbëve.",
+      "Ngritje të thembrave — Forco pulpën.",
+      "Ngritje të gjunjëve — Alterno këmbët.",
+      "Ulje e lehtë në karrige — Praktiko forcën e këmbëve.",
+      "Balancim në njërën këmbë — Pranë një mbështetjeje.",
+      "Hapje dhe mbyllje të këmbëve — Lëvizje të vogla.",
+      "Ecje me shputa paralele — Kontrollo drejtimin e këmbëve.",
+      "Përkulje të lehta të gjunjëve — Mbaje shpinën natyrale.",
+      "Lëvizje të kyçeve — Rrotullo kyçet e këmbëve.",
+      "Ecje në vijë të drejtë — Në dysheme të sigurt.",
+      "Transferim peshe përpara-prapa — Pa u lëkundur.",
+      "Qëndrim në pozicion patinazhi — Praktiko qëndrimin bazë.",
+      "Hapa të vegjël përpara — Me kontroll dhe ngadalë.",
+      "Hapa të vegjël prapa — Vetëm në dysheme të sigurt.",
+      "Lëvizje të krahëve për ekuilibër — Mbaji krahët të lirë.",
+      "Balancim me këmbë të bashkuara — Pranë murit.",
+      "Shtrirje e pulpave — Pas ngrohjes.",
+      "Shtrirje e kofshëve — Butësisht.",
+      "Praktikë e ngritjes nga dyshemeja — Vetëm në dysheme të butë dhe pa dhimbje.",
+      "Relaksim pas ushtrimeve — Frymëmarrje dhe pushim."
+    ]
+  }
+};
+
+let current = "daily";
+let records = JSON.parse(localStorage.getItem("mfj_records") || "{}");
+let favorites = JSON.parse(localStorage.getItem("mfj_favorites") || "[]");
+let notes = localStorage.getItem("mfj_notes") || "";
+
+document.getElementById("notes").value = notes;
+
+function save() {
+  localStorage.setItem("mfj_records", JSON.stringify(records));
+  localStorage.setItem("mfj_favorites", JSON.stringify(favorites));
+  updateStats();
+}
+
+function buildTabs() {
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = "";
+  Object.entries(categories).forEach(([key,cat]) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (current === key ? " active" : "");
+    b.textContent = cat.icon + " " + cat.name;
+    b.onclick = () => showCategory(key);
+    nav.appendChild(b);
+  });
+}
+
+function showCategory(key) {
+  current = key;
+  buildTabs();
+  document.getElementById("categoryTitle").textContent =
+    categories[key].icon + " " + categories[key].name;
+
+  const list = document.getElementById("exerciseList");
+  list.innerHTML = "";
+
+  categories[key].exercises.forEach((item,index) => {
+    const parts = item.split(" — ");
+    const name = parts[0];
+    const description = parts[1] || "";
+    const id = key + "_" + index;
+    const status = records[id] || "";
+    const isFav = favorites.includes(id);
+
+    const card = document.createElement("article");
+    card.className = "exercise";
+
+    const top = document.createElement("div");
+    top.className = "exercise-top";
+
+    const info = document.createElement("div");
+    const h = document.createElement("h3");
+    h.textContent = (index+1) + ". " + name;
+    const p = document.createElement("p");
+    p.textContent = description;
+    info.append(h,p);
+
+    const fav = document.createElement("button");
+    fav.className = "fav" + (isFav ? " on" : "");
+    fav.textContent = isFav ? "★" : "☆";
+    fav.title = "Shto te të preferuarat";
+    fav.onclick = () => toggleFav(id);
+
+    top.append(info,fav);
+
+    const actions = document.createElement("div");
+    actions.className = "exercise-actions";
+
+    const done = document.createElement("button");
+    done.className = "small-btn done";
+    done.textContent = "✓ E përfundova";
+    done.onclick = () => setStatus(id,"done");
+
+    const failed = document.createElement("button");
+    failed.className = "small-btn failed";
+    failed.textContent = "Nuk munda";
+    failed.onclick = () => setStatus(id,"failed");
+
+    const reset = document.createElement("button");
+    reset.className = "small-btn";
+    reset.textContent = "Rivendos";
+    reset.onclick = () => setStatus(id,"");
+
+    actions.append(done,failed,reset);
+
+    const statusText = document.createElement("div");
+    statusText.className = "status";
+    statusText.textContent =
+      status === "done" ? "✓ E përfunduar" :
+      status === "failed" ? "○ Nuk u përfundua" : "Pa u shënuar";
+
+    card.append(top,actions,statusText);
+    list.appendChild(card);
+  });
+
+  document.getElementById("welcomeTitle").textContent =
+    "Le të vazhdojmë! " + categories[key].icon;
+  document.getElementById("welcomeText").textContent =
+    "Zgjidh ushtrimet dhe shëno përparimin tënd.";
+}
+
+function setStatus(id,status) {
+  if(status) records[id] = status;
+  else delete records[id];
+  save();
+  showCategory(current);
+}
+
+function toggleFav(id) {
+  if(favorites.includes(id))
+    favorites = favorites.filter(x => x !== id);
+  else favorites.push(id);
+  save();
+  showCategory(current);
+}
+
+function updateStats() {
+  const values = Object.values(records);
+  const done = values.filter(x => x === "done").length;
+  const failed = values.filter(x => x === "failed").length;
+  const total = Object.values(categories).reduce((n,c)=>n+c.exercises.length,0);
+  const percent = Math.round(done / total * 100);
+
+  document.getElementById("totalDone").textContent = done;
+  document.getElementById("totalFailed").textContent = failed;
+  document.getElementById("totalFav").textContent = favorites.length;
+  document.getElementById("progressFill").style.width = percent + "%";
+  document.getElementById("progressText").textContent =
+    "Progresi i përgjithshëm: " + percent + "%";
+
+  const history = document.getElementById("history");
+  const completed = Object.entries(records).filter(x=>x[1]);
+  history.innerHTML = completed.length
+    ? completed.map(([id,status]) => {
+        const [cat,index] = id.split("_");
+        const name = categories[cat]?.exercises[Number(index)]?.split(" — ")[0] || id;
+        return "<p>" + (status==="done" ? "✓ " : "○ ") +
+          categories[cat].name + " — " + name + "</p>";
+      }).join("")
+    : "Ende nuk ke shënuar ushtrime.";
+}
+
+function saveNotes() {
+  localStorage.setItem("mfj_notes",document.getElementById("notes").value);
+  document.getElementById("noteMessage").textContent = "U ruajt!";
+}
+
+buildTabs();
+showCategory(current);
+updateStats();
+</script>
+</body>
+</html>
